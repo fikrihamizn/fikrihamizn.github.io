@@ -44,7 +44,7 @@ button:hover{background:var(--ink);color:var(--paper)}
 #quick{position:absolute;left:0;right:0;bottom:0;padding:14px clamp(12px,2.4vw,30px) clamp(14px,2.4vw,26px);display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
 #quick button{pointer-events:auto}
 #quick button i{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid currentColor;border-radius:4px 3px 5px 3px;vertical-align:-1px}
-#flat{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px}
+#flat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#flat p{position:absolute;left:clamp(14px,2.4vw,30px);right:14px;top:clamp(56px,7vw,92px);max-width:34em;font-size:16px;line-height:1.45;paint-order:stroke;-webkit-text-stroke:5px #f0f0f0}#room header{z-index:1}
 </style>
 <main id="room">
   <canvas id="stage" aria-label="A studio room drawn in black ink. The coloured objects are projects, and the coloured person opens a resume. Use the buttons below to open them from the keyboard."></canvas>
@@ -52,7 +52,7 @@ button:hover{background:var(--ink);color:var(--paper)}
     <h1><span>Fikri Hamizan’s studio</span></h1>
     <p id="lead"><span class="long">Anything in colour opens: my projects, and me for my resume. Drag to look around.</span><span class="short">Tap anything in colour. Drag to look around.</span></p>
   </header>
-  <p id="flat" hidden>The room could not be drawn on this device. Every project still opens from the buttons below.</p>
+  <div id="flat" hidden><img alt="Drawing of a studio room with coloured project covers" data-src="room.jpg"><p>This is a still picture, because your browser has 3D turned off. Every project opens from the buttons below.</p></div>
   <div id="tip" hidden></div>
   <nav id="quick" aria-label="Open directly"></nav>
 </main>

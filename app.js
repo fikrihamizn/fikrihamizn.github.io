@@ -51,5 +51,5 @@ try {
 try {
   const { build } = await import('./room.js');
   world = build($('#stage'), $('#tip'), id => { lastFocus = $('#stage'); go(id); });
-} catch (err) { console.error(err); $('#flat').hidden = false; $('#stage').hidden = true; $('#lead').hidden = true; }
+} catch (err) { console.error(err); const pic = $('#flat img'); pic.src = pic.dataset.src; $('#flat').hidden = false; $('#stage').hidden = true; $('#lead').hidden = true; }
 route();

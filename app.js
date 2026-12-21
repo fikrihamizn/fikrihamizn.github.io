@@ -1,5 +1,5 @@
-import { PROJECTS, paint } from './projects.js?v=4';
-import { esc } from './kit.js?v=4';
+import { PROJECTS, paint } from './projects.js?v=5';
+import { esc } from './kit.js?v=5';
 const $ = s => document.querySelector(s), room = $('#room'), sheet = $('#project'), me = $('#me');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let world = null, current = null, lastFocus = null, stop = null;
@@ -49,7 +49,7 @@ try {
   await Promise.race([Promise.all(['800 40px "Shantell Sans"', '700 40px "Shantell Sans"'].map(f => document.fonts.load(f, 'Mono'))), new Promise(r => setTimeout(r, 2500))]);
 } catch {}
 try {
-  const { build } = await import('./room.js?v=4');
+  const { build } = await import('./room.js?v=5');
   world = build($('#stage'), $('#tip'), id => { lastFocus = $('#stage'); go(id); });
 } catch (err) { console.error(err); const pic = $('#flat img'); pic.src = pic.dataset.src; $('#flat').hidden = false; $('#stage').hidden = true; $('#lead').hidden = true; }
 route();

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { PROJECTS, paint, incomingCover } from './projects.js?v=4';
+import { PROJECTS, paint, incomingCover } from './projects.js?v=5';
 
 const W = 5.6, D = 5.6, H = 2.9;                  // room size in metres
 const EYE = new THREE.Vector3(.42, 1.62, D - .42); // standing in the near corner
@@ -96,6 +96,11 @@ export function build(canvas, tip, onOpen) {
     const o = V(x, R, z), to = EYE.clone().sub(o), D = to.length(); to.normalize(); const c0 = o.clone().addScaledVector(to, R * R / D), rr = R * Math.sqrt(1 - (R / D) ** 2) * 1.004, u = to.clone().cross(V(0, 1, 0)).normalize(), v = u.clone().cross(to);
     poly(Array.from({ length: 64 }, (_, i) => c0.clone().addScaledVector(u, Math.cos(i / 32 * Math.PI) * rr).addScaledVector(v, Math.sin(i / 32 * Math.PI) * rr)), new THREE.Matrix4(), bold, true);
   }
+  function rod(a, b, R, pen = bold) {                   // a round bar between any two points
+    const d = b.clone().sub(a), L = d.length(); d.normalize(); const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d), mid = a.clone().lerp(b, .5); solid(new THREE.CylinderGeometry(R, R, L, 28), new THREE.Matrix4().compose(mid, q, V(1, 1, 1)));
+    const u = V(1, 0, 0).applyQuaternion(q), v = V(0, 0, 1).applyQuaternion(q); for (const p of [a, b]) poly(Array.from({ length: 28 }, (_, i) => p.clone().addScaledVector(u, Math.cos(i / 14 * Math.PI) * R).addScaledVector(v, Math.sin(i / 14 * Math.PI) * R)), new THREE.Matrix4(), pen, true);
+    const side = EYE.clone().sub(mid).cross(d).normalize().multiplyScalar(R); for (const s of [-1, 1]) stroke(a.clone().addScaledVector(side, s), b.clone().addScaledVector(side, s), pen, 0);
+  }
   const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); return t; };
   function drawn(w, h, res, x, y, z, draw) {            // hand-drawn cut-out facing the viewer, y is the base
     const c = document.createElement('canvas'); c.width = w * res; c.height = h * res; const g = c.getContext('2d'); g.scale(res / 100, res / 100); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = g.fillStyle = '#000';
@@ -118,7 +123,12 @@ export function build(canvas, tip, onOpen) {
     box(.05, y1 - y0, z1 - z0, mat(x, (y0 + y1) / 2, (z0 + z1) / 2)); box(.06, y1 - y0 - .14, z1 - z0 - .14, mat(x + .004, (y0 + y1) / 2, (z0 + z1) / 2), thin);
     stroke(V(.045, y0 + .07, 2.1), V(.045, y1 - .07, 2.1)); stroke(V(.045, 1.62, z0 + .07), V(.045, 1.62, z1 - .07));
     box(.16, .05, z1 - z0 + .2, mat(.08, y0 - .03, 2.1)); }
-  box(.95, 2.1, .05, mat(3.5, 1.05, D - .01)); tube(.03, .03, .05, 3.12, 1, D - .07);
+  { const f = D - .032, x0 = 3.03, x1 = 3.97, h = 2.08;  // f is the front of the door
+    box(x1 - x0, h, .02, mat((x0 + x1) / 2, h / 2, D - .022));
+    for (const x of [x0 - .04, x1 + .04]) box(.08, h + .08, .03, mat(x, (h + .08) / 2, D - .027)); box(x1 - x0, .08, .03, mat((x0 + x1) / 2, h + .04, D - .027));
+    for (const [y0, y1] of [[.2, .86], [1.14, 1.9]]) for (const [k, pen] of [[0, bold], [.035, thin]]) poly([[x0 + .15 + k, y0 + k], [x1 - .15 - k, y0 + k], [x1 - .15 - k, y1 - k], [x0 + .15 + k, y1 - k]].map(([x, y]) => V(x, y, f - .003)), new THREE.Matrix4(), pen, true);
+    const kx = x0 + .1, ky = 1, ball = new THREE.SphereGeometry(.036, 28, 20), at = new THREE.Matrix4().compose(V(kx, ky, f - .066), new THREE.Quaternion(), V(1, 1, .8)); // plate, neck, round knob
+    rod(V(kx, ky, f), V(kx, ky, f - .01), .04); rod(V(kx, ky, f - .01), V(kx, ky, f - .045), .014); solid(ball, at); outline(ball, at); }
 
   // sunlight through the four panes, thrown across the floor
   { const lit = paper.clone(); lit.polygonOffsetFactor = 1; lit.polygonOffsetUnits = 1; const at = (y, z) => V(SUN.x * y / -SUN.y, .0015, z + SUN.z * y / -SUN.y);

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fikri Hamizan portfolio</title>
+<meta name="description" content="Portfolio of Muhammad Fikri Hamizan Bin Rohizan, Information Systems (Intelligent Systems Engineering) student at UiTM Shah Alam.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fikri Hamizan’s studio">
+<meta property="og:description" content="Step into my studio. Anything in colour is a project you can open.">
+<meta property="og:url" content="https://fikrihamizn.github.io/">
+<meta property="og:image" content="https://fikrihamizn.github.io/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fikrihamizn.github.io/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Shantell Sans";src:url(fonts/shantell-sans.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root,:root[data-theme]{color-scheme:light;--ink:#000;--paper:#fff;--hand:"Shantell Sans","Comic Neue",cursive;--text:Figtree,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 var(--text);overflow:hidden}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+h1,h2,h3{font-family:var(--hand);line-height:1.08;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+button{font:500 16px/1.2 var(--hand);color:inherit;background:var(--paper);border:2px solid var(--ink);padding:0 16px;min-height:44px;cursor:pointer;border-radius:22px 18px 24px 17px/19px 23px 17px 22px}
+button:hover{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid #1c5cff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
+</head>
+<body>
+
+<style>
+#room{position:fixed;inset:0}
+#room canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#room canvas.on{cursor:pointer}#room canvas.drag{cursor:grabbing}
+#room header{position:absolute;left:0;top:0;padding:clamp(14px,2.4vw,30px);pointer-events:none;max-width:100%}
+#room h1{font-size:clamp(25px,3vw,40px);font-weight:800}#room h1,#room header p{paint-order:stroke;-webkit-text-stroke:7px #f0f0f0;stroke-linejoin:round}#room header p{-webkit-text-stroke-width:5px}
+#room header p{margin-top:6px;font-size:16px;line-height:1.45;white-space:nowrap}#lead .short{display:none}
+@media(max-width:699px){#lead .long{display:none}#lead .short{display:inline}#room header p{font-size:min(16px,4.3vw)}}
+#tip{position:absolute;left:0;top:0;pointer-events:none;background:#000;color:#fff;font:500 16px/1.2 var(--hand);padding:9px 13px;border-radius:14px 17px 13px 18px;white-space:nowrap}
+#quick{position:absolute;left:0;right:0;bottom:0;padding:14px clamp(12px,2.4vw,30px) clamp(14px,2.4vw,26px);display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+#quick button{pointer-events:auto}
+#quick button i{display:inline-block;width:13px;height:13px;margin-right:8px;border:2px solid currentColor;border-radius:4px 3px 5px 3px;vertical-align:-1px}
+#flat{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px}
+</style>
+<main id="room">
+  <canvas id="stage" aria-label="A studio room drawn in black ink. The coloured objects are projects, and the coloured person opens a resume. Use the buttons below to open them from the keyboard."></canvas>
+  <header>
+    <h1><span>Fikri Hamizan’s studio</span></h1>
+    <p id="lead"><span class="long">Anything in colour opens: my projects, and me for my resume. Drag to look around.</span><span class="short">Tap anything in colour. Drag to look around.</span></p>
+  </header>
+  <p id="flat" hidden>The room could not be drawn on this device. Every project still opens from the buttons below.</p>
+  <div id="tip" hidden></div>
+  <nav id="quick" aria-label="Open directly"></nav>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;background:#fff;overflow:auto;overscroll-behavior:contain;z-index:5}
+.sheet.in{animation:open .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes open{from{clip-path:inset(var(--t,40%) var(--r,40%) var(--b,40%) var(--l,40%) round 8px)}to{clip-path:inset(0)}}
+.back{position:sticky;top:0;z-index:2;height:0}
+.back button{margin:14px clamp(14px,4vw,48px)}
+.top{background:var(--c);color:var(--on);padding:84px clamp(16px,5vw,72px) clamp(28px,5vw,64px)}
+.top>div{max-width:1160px;margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.top h2{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+.top p{font-size:clamp(17px,1.5vw,20px);line-height:1.5;margin-top:16px;max-width:36em}
+.top canvas{width:100%;max-height:min(58vh,520px);object-fit:contain;display:block}.top canvas{width:auto;max-width:100%;justify-self:center;border:4px solid #000}
+.body{max-width:1160px;margin:auto;padding:clamp(28px,5vw,64px) clamp(16px,5vw,72px) 90px;display:grid;gap:clamp(34px,5vw,60px)}
+.body h3{font-size:clamp(22px,2.2vw,28px);font-weight:700;margin-bottom:14px}
+.body p{max-width:66ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:22px 28px;border-top:2px solid #000;border-bottom:2px solid #000;padding:22px 0}
+.facts dt{font-size:15px}.facts dd{font:700 clamp(20px,2vw,25px)/1.2 var(--hand);margin-top:2px}
+.path{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 30px}
+.path li{border-top:8px solid var(--c);padding-top:12px}
+.path b{font:700 19px/1.25 var(--hand);display:block;margin-bottom:5px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.tools li{border:2px solid #000;border-radius:14px 11px 15px 10px;padding:5px 12px;font-size:16px}
+.body section{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.body h3{margin:0}
+.body .note{font-size:15px;line-height:1.5}
+.plain{margin:0;padding-left:1.15em;max-width:68ch;display:grid;gap:7px}
+.key{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}.key i{width:14px;height:14px;border-radius:4px}.key span{display:flex;align-items:center;gap:8px;margin-right:12px}.key .dash{height:0;width:20px;border-top:2px dashed #000;border-radius:0}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 48px}
+.bars b{font-weight:600;display:block;margin-bottom:5px}.bars span{display:flex;align-items:center;gap:9px;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.bars span{white-space:nowrap}.bars i{height:20px;border-radius:0 5px 5px 0;flex:none}.bars em{font-style:normal;font-size:15px}
+.bars.wide,.bars.one{grid-template-columns:minmax(0,1fr);max-width:820px;gap:14px}
+.mri{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,.8fr) repeat(5,minmax(0,1fr));gap:3px}
+.grid .h{font:600 15px/1 var(--text);display:grid;place-items:center}
+.grid button{border:0;border-radius:4px;aspect-ratio:1.25;min-height:0;padding:0;color:#000;font:600 clamp(13px,1.5vw,17px)/1 var(--text)}.grid button:hover{color:#000;box-shadow:inset 0 0 0 2px #000}.grid button[aria-pressed=true]{box-shadow:inset 0 0 0 4px #000}
+.read{display:grid;gap:12px}.read h4{margin:0;font:700 20px/1.25 var(--hand)}.body .big{font:800 clamp(28px,3.4vw,42px)/1.15 var(--hand)}.big span{font:500 17px/1.4 var(--text);display:block;margin-top:4px}
+.shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.shots figure{margin:0;flex:0 0 min(92%,960px);scroll-snap-align:start}.shots img{display:block;width:100%;height:auto;border:3px solid #000;border-radius:10px}.shots figcaption{margin-top:8px;font-size:16px}
+.chart{position:relative;height:clamp(250px,38vw,400px);touch-action:pan-y}.chart.small{height:210px;max-width:820px}.chart svg{width:100%;height:100%;display:block}.chart text{font:13px var(--text);fill:#000}
+.tt{position:absolute;top:8px;background:#000;color:#fff;font-size:14px;line-height:1.45;padding:8px 11px;border-radius:8px;pointer-events:none;white-space:nowrap}
+.scroll{overflow-x:auto}.tall{max-height:300px;overflow-y:auto;margin-top:10px}summary{cursor:pointer;min-height:44px;display:list-item;padding-top:9px}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid #000}th{font-weight:600}td{font-variant-numeric:tabular-nums}.win td{font-weight:600}.win td:first-child{box-shadow:inset 0 -5px var(--c)}
+.pick{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.pick legend{padding:0 0 6px;font-weight:600}.pick input{position:absolute;opacity:0}.pick span{display:grid;place-items:center;min-height:44px;padding:0 15px;border:2px solid #000;border-radius:12px;cursor:pointer}.pick input:checked+span{background:#000;color:#fff}.pick input:focus-visible+span{outline:3px solid #1c5cff;outline-offset:3px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}.ask form{display:grid;gap:18px}.ask form>label{display:grid;gap:4px;font-weight:600}.ask form>label>span{display:flex;justify-content:space-between;gap:12px}.ask output{font-variant-numeric:tabular-nums}
+.ask input[type=range]{width:100%;height:44px;margin:0;accent-color:#000;cursor:pointer}.ask select{font:500 16px var(--text);color:#000;background:#fff;border:2px solid #000;border-radius:12px;min-height:44px;padding:0 10px;width:100%}
+.wait{border:3px solid #000;border-radius:18px 14px 20px 15px;padding:clamp(18px,2.6vw,28px)}.hr{display:grid;gap:12px;align-content:start}.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}.steps li{display:flex;justify-content:space-between;gap:14px;padding:9px 14px;border:2px solid #000;border-radius:12px}.steps span{flex:none}.steps .skip{border-style:dashed}.steps .hit{background:var(--c);font-weight:600}
+#wnRead{display:grid;gap:14px}#mhRead{display:grid;gap:12px}#mhRead ol{margin:0;padding-left:1.4em;display:grid;gap:3px}.band{border:3px solid #000;border-radius:18px 14px 20px 15px;padding:16px 20px;font-size:18px}.band b{display:block;font:800 clamp(34px,4vw,48px)/1.1 var(--hand)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}#gaRun{background:var(--c);color:#000}#gaRun:hover{background:#000;color:#fff}
+.lot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-left:4px solid #000;max-width:820px}.lot>div{border-right:4px solid #000;padding:8px 4px 10px;text-align:center;display:grid;justify-items:center;align-content:start;gap:2px}.lot b{font:700 19px/1.2 var(--hand)}.lot small{font-size:14px;line-height:1.3}.lot svg{height:112px;display:block;margin:6px 0}.lot .free{height:124px;display:grid;place-items:center;font-size:14px}.lot .bad{background:#ffd9dd}.lot strong{font-size:14px;line-height:1.2}
+@media(max-width:620px){.lot{grid-template-columns:repeat(3,minmax(0,1fr))}.lot>div:nth-child(n+4){border-top:4px solid #000}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid #000}.stack td{border:0;padding:2px 0;display:grid;grid-template-columns:8.2em minmax(0,1fr)}.stack td::before{content:attr(data-l);font-weight:400}.win td:first-child{box-shadow:none}}
+@media(max-width:760px){.ask{grid-template-columns:minmax(0,1fr)}.mri{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.top>div{grid-template-columns:minmax(0,1fr)}.top canvas{order:-1;max-height:46vh}}
+</style>
+<article id="project" class="sheet" role="dialog" aria-modal="true" tabindex="-1" hidden></article>
+
+<style>
+#me{background:#fff}
+#me .cv{max-width:1060px;margin:auto;padding:84px clamp(16px,5vw,56px) 90px;display:grid;gap:clamp(32px,4.5vw,52px)}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3.4vw,40px);align-items:center}
+.who img{width:clamp(104px,17vw,178px);height:auto;border:3px solid #000;border-radius:26px 20px 29px 18px;display:block}
+.who h2{font-size:clamp(28px,4.2vw,48px);font-weight:800}
+.who p{margin-top:10px}
+#me h3{font-size:clamp(22px,2.3vw,28px);font-weight:700;padding-bottom:8px;border-bottom:3px solid #000;margin-bottom:18px}
+#me h4{margin:0;font:600 18px/1.35 var(--text)}
+#me .row{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:4px 32px}
+#me .row+.row{margin-top:26px}
+#me .proj+.proj{margin-top:26px}
+#me .row>span{line-height:1.45}
+#me ul{padding-left:1.15em;margin-top:8px;max-width:68ch}#me li+li{margin-top:5px}
+#me .sum{max-width:68ch}
+#me button.go{margin-top:12px}
+@media(max-width:640px){#me .row{grid-template-columns:minmax(0,1fr)}.who{align-items:start}}
+@media(max-width:460px){.who{grid-template-columns:minmax(0,1fr)}}
+</style>
+<article id="me" class="sheet" role="dialog" aria-modal="true" aria-labelledby="meName" tabindex="-1" hidden>
+<div class="back"><button type="button" data-back>Back to the room</button></div>
+<div class="cv">
+  <section class="who">
+    <img src="fikri.jpg" alt="Portrait of Fikri Hamizan" width="207" height="236">
+    <div>
+      <h2 id="meName">Muhammad Fikri Hamizan Bin Rohizan</h2>
+      <p>Information Systems (Intelligent Systems Engineering) student and aspiring data analyst, from Seremban, Negeri Sembilan.</p>
+      <p><a href="mailto:fikrihamizan0@gmail.com">fikrihamizan0@gmail.com</a><br><a href="https://www.linkedin.com/in/muhammad-fikri-hamizan-rohizan-5a0a9618b" target="_blank" rel="noopener">LinkedIn profile</a></p>
+    </div>
+  </section>
+  <section><h3>Summary</h3>
+    <p class="sum">Hands-on experience in data mining, machine learning, outlier detection, predictive modelling and building expert systems. I use Power BI, Weka, Python, R and SQL to turn complex datasets into insights people can act on, with a strong background in data preprocessing, model development and system monitoring. I am looking for opportunities to bring analytical skills and a collaborative mindset to teams that make decisions with data.</p></section>
+  <section><h3>Education</h3>
+    <div class="row"><span>March 2025 to present</span><div><h4>Bachelor of Information Systems (Hons.) Intelligent Systems Engineering</h4>Universiti Teknologi MARA Shah Alam<br>CGPA 3.51. Dean’s List in semesters 3 and 5.</div></div>
+    <div class="row"><span>October 2022 to February 2025</span><div><h4>Diploma in Computer Science</h4>Universiti Teknologi MARA Kampus Jasin, Melaka<br>CGPA 3.32. Dean’s List in semester 1.</div></div></section>
+  <section><h3>Experience</h3>
+    <div class="row"><span>October 2024 to February 2025</span><div><h4>Server Monitoring Internship, Bank Kerjasama Rakyat Malaysia Berhad</h4>
+      <ul><li>Monitored system performance and responded to alerts in real time.</li><li>Communicated complex technical issues clearly to relevant teams.</li><li>Maintained high attention to detail and accuracy under pressure.</li><li>Gained exposure to GrafanaLabs, DynaTrace, ManageEngine and SolarWinds.</li><li>Contributed to the Data Centre relocation project, gaining exposure to the architecture and servers used.</li></ul></div></div></section>
+  <section><h3>Project involvement</h3>
+    <div class="proj"><h4>Heart Risk Assessment Expert System</h4><ul><li>Built a rule-based expert system in a team of four that classifies heart attack risk as low, moderate or high from 12 patient inputs.</li><li>Developed a ReactJS and Lucide-React interface connected to a Python FastAPI inference engine, showing users the reasoning behind each result.</li><li>Documented the system from knowledge acquisition and knowledge base design to the inference technique and workflow.</li></ul></div>
+    <div class="proj"><h4>Data Mining Project: Melbourne Housing Price Category Prediction</h4><ul><li>Completed most of the work in a team of five, building a J48 decision tree in Weka that classifies Melbourne homes into low, medium and high price bands with 74.5% accuracy.</li><li>Prepared 13,465 records through missing value imputation, Interquartile Range (IQR) outlier removal, normalization and discretization.</li><li>Reduced ten attributes to six using attribute selection, shrinking the tree from 1,234 to 528 nodes for less than one percentage point of accuracy.</li></ul></div>
+    <div class="proj"><h4>Visual Insights Into Lifestyle Optimization: Fitness And Nutrition Data Dashboard</h4><ul><li>Engineered an interactive data dashboard using Power BI to track, analyze, and visualize key metrics related to physical activity and dietary habits.</li><li>Transformed raw lifestyle datasets into comprehensive visual reports, uncovering trends and providing actionable, data-driven insights for health optimization.</li><li>Designed user-friendly data visualizations to effectively communicate complex nutritional and fitness data to non-technical audiences.</li></ul></div>
+    <div class="proj"><h4>Statistics Project: Forecasting Monthly Twitch Viewership with Time Series Regression</h4><ul><li>Built a time series regression model in R to identify the factors driving monthly Twitch hours watched and to forecast future viewership.</li><li>Cleaned and prepared 105 months of global Twitch data (January 2016 to September 2024), including creating a COVID-19 dummy variable and a lagged dependent variable.</li><li>Applied the general-to-specific method across 7 models, using F-tests, t-tests, VIF, Breusch-Pagan and Durbin-Watson tests to reach a final model.</li><li>Produced a one-step-ahead forecast, and collaborated in a team to present the findings in a structured written report.</li></ul></div></section>
+  <section><h3>Leadership</h3>
+    <div class="row"><span>2026</span><div><h4>Secretary, SULAM: AIventure</h4>Minutes, proposals, reports and post-mortem documentation for a 159-member committee, plus event planning and compliance with university SULAM and audit requirements.</div></div>
+    <div class="row"><span>2023</span><div><h4>Vice President, Students Sport Committee</h4>Oversaw 20+ academic and professional development events. Also took part in a coastal cleanup and volunteered at an elderly care facility.</div></div>
+    <div class="row"><span>2023</span><div><h4>Assistant Head of Programme, Herbalife 5KM Sustain Run</h4>Managed logistics and registration for the UiTM Jasin Campus run, part of a campaign with 1,300+ participants nationwide.</div></div></section>
+  <section><h3>Skills</h3>
+    <div class="row"><span>Data analysis and visualisation</span><div>Power BI, R programming, statistical analysis, outlier detection, predictive modelling</div></div>
+    <div class="row"><span>AI and machine learning</span><div>Machine learning, deep learning, natural language processing, data mining, explainable AI, LLMs</div></div>
+    <div class="row"><span>Intelligent systems</span><div>Rule-based expert systems, fuzzy logic, knowledge-based systems</div></div>
+    <div class="row"><span>Programming</span><div>Python, R, Java, JavaScript, Node.js, ReactJS, C++</div></div>
+    <div class="row"><span>Tools and databases</span><div>MySQL, MongoDB, Git, GitHub, ArduinoIDE, Weka, Microsoft Excel, Altair AI Studio, RStudio, GrafanaLabs</div></div>
+    <div class="row"><span>Working with people</span><div>Leadership and team management, public speaking and negotiation, adaptability. Bilingual in English and Malay.</div></div></section>
+  <section><h3>References</h3><p>Available on request.</p></section>
+</div>
+</article>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

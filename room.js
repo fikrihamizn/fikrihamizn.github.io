@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { PROJECTS, paint, incomingCover } from './projects.js?v=6';
+import { PROJECTS, paint, incomingCover } from './projects.js?v=7';
 
 const W = 5.6, D = 5.6, H = 2.9;                  // room size in metres
 const EYE = new THREE.Vector3(.42, 1.62, D - .42); // standing in the near corner
@@ -14,15 +14,16 @@ export function build(canvas, tip, onOpen) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .05, 40);
   cam.rotation.order = 'YXZ';
   // ---------- daylight from the window on the left wall ----------
-  const SUN = new THREE.Vector3(1, -.72, -.2);        // the way the light travels
-  const sun = new THREE.DirectionalLight(0xffffff, .78 * Math.PI), sky = new THREE.AmbientLight(0xffffff, .62 * Math.PI);
+  const SUN = new THREE.Vector3(1, 0, 0);             // the way the light travels: level, straight in from the window
+  const sun = new THREE.DirectionalLight(0xffffff, .4 * Math.PI), sky = new THREE.AmbientLight(0xffffff, .72 * Math.PI);
+  const glow = new THREE.DirectionalLight(0xffffff, .2 * Math.PI); glow.position.set(-.45, 1, .2); scene.add(glow); // soft daylight that only tells one side of a thing from another
   sun.target.position.set(W / 2, 1, D / 2); sun.position.copy(sun.target.position).addScaledVector(SUN, -6); scene.add(sun, sun.target, sky);
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; // nothing moves, so shadows are drawn once
   sun.castShadow = true; sun.shadow.mapSize.setScalar(innerWidth < 700 ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -4.6, right: 4.6, top: 4.6, bottom: -4.6, near: .5, far: 14 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012;
   let casts = false;                                   // the walls, window and door let the light through
   const paper = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 3 });
   const black = paper.clone(); black.color.set(0);
-  const boards = paper.clone(); boards.color.setRGB(.77, .77, .77); const ceiling = new THREE.MeshBasicMaterial({ color: 0xf4f4f4, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 3 });
+  const boards = paper.clone(); boards.color.setRGB(.86, .86, .86); const ceiling = new THREE.MeshBasicMaterial({ color: 0xf4f4f4, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 3 });
 
   // ---------- pen ----------
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5;
@@ -136,11 +137,10 @@ export function build(canvas, tip, onOpen) {
     rod(V(kx, ky, f), V(kx, ky, f - .01), .04); rod(V(kx, ky, f - .01), V(kx, ky, f - .045), .014); solid(ball, at); outline(ball, at); }
 
   shake = 1;
-  // sunlight through the four panes, thrown across the floor
-  { const lit = paper.clone(); lit.polygonOffsetFactor = 1; lit.polygonOffsetUnits = 1; const at = (y, z) => V(SUN.x * y / -SUN.y, .0015, z + SUN.z * y / -SUN.y);
-    for (const [y0, y1] of [[1.02, 1.595], [1.645, 2.23]]) for (const [z0, z1] of [[1.37, 2.075], [2.125, 2.83]]) {
-      const q = [at(y0, z0), at(y0, z1), at(y1, z1), at(y1, z0)], g = new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]); g.computeVertexNormals();
-      const o = new THREE.Mesh(g, lit); o.receiveShadow = true; scene.add(o); } }
+  // the wall stops the sun everywhere but the four panes, so the light lands on the wall opposite
+  { const sh = new THREE.Shape([[-1, -1], [D + 1, -1], [D + 1, H + 1], [-1, H + 1]].map(([z, y]) => new THREE.Vector2(z, y)));
+    for (const [y0, y1] of [[1.02, 1.595], [1.645, 2.23]]) for (const [z0, z1] of [[1.37, 2.075], [2.125, 2.83]]) sh.holes.push(new THREE.Path([[z0, y0], [z0, y1], [z1, y1], [z1, y0]].map(([z, y]) => new THREE.Vector2(z, y))));
+    const o = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); o.applyMatrix4(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0))); o.position.x = -.05; o.castShadow = true; scene.add(o); }
   casts = true;
 
   // ---------- places a project can live ----------
@@ -195,6 +195,11 @@ export function build(canvas, tip, onOpen) {
     pillow(.47, .44, .2, mat(5.075, .765, z - .74, F + .3, -.3, .06));
     place('couchBook', .5, .66, mat(W - .53, .885, z + .22, F - .28, -.3), booked(.05)); }
   place('wallBig', 1.5, 1.06, mat(W - .05, 1.98, 2.45, -Math.PI / 2), framed);
+  // the same sunlight carries on across the picture
+  { const b = new THREE.Box3().setFromObject(slots[bySlot.wallBig?.id]?.mesh ?? new THREE.Object3D());
+    if (!b.isEmpty()) for (const [y0, y1] of [[1.02, 1.595], [1.645, 2.23]]) for (const [z0, z1] of [[1.37, 2.075], [2.125, 2.83]]) {
+      const a = Math.max(y0, b.min.y), c = Math.min(y1, b.max.y), d = Math.max(z0, b.min.z), e = Math.min(z1, b.max.z); if (a >= c || d >= e) continue;
+      const o = new THREE.Mesh(new THREE.PlaneGeometry(e - d, c - a), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16, depthWrite: false })); o.applyMatrix4(mat(b.min.x - .002, (a + c) / 2, (d + e) / 2, -Math.PI / 2)); scene.add(o); } }
 
   // rug and coffee table with a magazine
   { const m = mat(3.72, .03, 2.75); const R = (a, b) => Array.from({ length: 110 }, (_, i) => V(Math.cos(i / 55 * Math.PI) * a, 0, Math.sin(i / 55 * Math.PI) * b));

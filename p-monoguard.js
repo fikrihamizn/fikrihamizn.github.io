@@ -1,5 +1,5 @@
 // MonoGuard: figures from results/ in the project folder (test year 2023 unless said otherwise)
-import { esc, HAND } from './kit.js?v=6';
+import { esc, HAND } from './kit.js?v=7';
 const NAME = { linreg: 'Linear Regression', logreg: 'Logistic Regression', rf: 'Random Forest', xgb: 'XGBoost', lstm: 'LSTM', gru: 'GRU' };
 const SHORT = { linreg: 'LinR', logreg: 'LogR', rf: 'RF', xgb: 'XGB', lstm: 'LSTM', gru: 'GRU' };
 // model a, model b, MRI, prediction correlation, error overlap, SHAP overlap, stock-days both wrong

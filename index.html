@@ -52,7 +52,7 @@ button:hover{background:var(--ink);color:var(--paper)}
     <h1><span>Fikri Hamizan’s studio</span></h1>
     <p id="lead"><span class="long">Anything in colour opens: my projects, and me for my resume. Drag to look around.</span><span class="short">Tap anything in colour. Drag to look around.</span></p>
   </header>
-  <div id="flat" hidden><img alt="Drawing of a studio room with coloured project covers" data-src="room.jpg"><p>This is a still picture, because your browser has 3D turned off. Every project opens from the buttons below.</p></div>
+  <div id="flat" hidden><img alt="Drawing of a studio room with coloured project covers" data-src="room.jpg?v=4"><p>This is a still picture, because your browser has 3D turned off. Every project opens from the buttons below.</p></div>
   <div id="tip" hidden></div>
   <nav id="quick" aria-label="Open directly"></nav>
 </main>
@@ -148,6 +148,7 @@ table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}th,td{t
     <div class="row"><span>October 2024 to February 2025</span><div><h4>Server Monitoring Internship, Bank Kerjasama Rakyat Malaysia Berhad</h4>
       <ul><li>Monitored system performance and responded to alerts in real time.</li><li>Communicated complex technical issues clearly to relevant teams.</li><li>Maintained high attention to detail and accuracy under pressure.</li><li>Gained exposure to GrafanaLabs, DynaTrace, ManageEngine and SolarWinds.</li><li>Contributed to the Data Centre relocation project, gaining exposure to the architecture and servers used.</li></ul></div></div></section>
   <section><h3>Project involvement</h3>
+    <div class="proj"><h4>Final Year Project: MonoGuard, an Explainable Monoculture Risk Detector</h4><ul><li>Built a Python tool that measures how alike six market prediction models behave, on five US stocks from 2014 to 2023.</li><li>Designed a Monoculture Risk Index that combines prediction correlation, shared errors and SHAP explanations.</li><li>Found that the three most similar models failed together twice as often as the three most varied (30.4% vs 15.1% in 2023).</li><li>Delivered a seven-page Streamlit dashboard with an AI analyst, passing all 44 automated test cases.</li></ul></div>
     <div class="proj"><h4>Heart Risk Assessment Expert System</h4><ul><li>Built a rule-based expert system in a team of four that classifies heart attack risk as low, moderate or high from 12 patient inputs.</li><li>Developed a ReactJS and Lucide-React interface connected to a Python FastAPI inference engine, showing users the reasoning behind each result.</li><li>Documented the system from knowledge acquisition and knowledge base design to the inference technique and workflow.</li></ul></div>
     <div class="proj"><h4>Data Mining Project: Melbourne Housing Price Category Prediction</h4><ul><li>Completed most of the work in a team of five, building a J48 decision tree in Weka that classifies Melbourne homes into low, medium and high price bands with 74.5% accuracy.</li><li>Prepared 13,465 records through missing value imputation, Interquartile Range (IQR) outlier removal, normalization and discretization.</li><li>Reduced ten attributes to six using attribute selection, shrinking the tree from 1,234 to 528 nodes for less than one percentage point of accuracy.</li></ul></div>
     <div class="proj"><h4>Visual Insights Into Lifestyle Optimization: Fitness And Nutrition Data Dashboard</h4><ul><li>Engineered an interactive data dashboard using Power BI to track, analyze, and visualize key metrics related to physical activity and dietary habits.</li><li>Transformed raw lifestyle datasets into comprehensive visual reports, uncovering trends and providing actionable, data-driven insights for health optimization.</li><li>Designed user-friendly data visualizations to effectively communicate complex nutritional and fitness data to non-technical audiences.</li></ul></div>
@@ -167,6 +168,6 @@ table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}th,td{t
 </div>
 </article>
 
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

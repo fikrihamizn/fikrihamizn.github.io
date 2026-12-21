@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { PROJECTS, paint, incomingCover } from './projects.js';
+import { PROJECTS, paint, incomingCover } from './projects.js?v=4';
 
 const W = 5.6, D = 5.6, H = 2.9;                  // room size in metres
 const EYE = new THREE.Vector3(.42, 1.62, D - .42); // standing in the near corner
@@ -51,14 +51,50 @@ export function build(canvas, tip, onOpen) {
     s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
     const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2); solid(g, m);
     const P = s.getPoints(6); for (const z of [-d / 2, d / 2]) poly(P.map(p => V(p.x, p.y, z)), m, pen, true);
-    const k = r * (1 - Math.SQRT1_2); for (const a of [-1, 1]) for (const b of [-1, 1]) { const q = z => V(a * (w / 2 - k), b * (h / 2 - k), z).applyMatrix4(m); stroke(q(-d / 2), q(d / 2), pen, 0); }
+    const q = new THREE.Quaternion().setFromRotationMatrix(m), at = (a, b, t, z, o = 0) => V(a * (w / 2 - r) + a * Math.cos(t) * (r + o), b * (h / 2 - r) + b * Math.sin(t) * (r + o), z).applyMatrix4(m);
+    const turn = (a, b, z) => { let was = null; for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI / 2, f = V(a * Math.cos(t), b * Math.sin(t), 0).applyQuaternion(q).dot(EYE.clone().sub(at(a, b, t, z))) > 0; if (was !== null && f !== was) return t; was = f; } return null; };
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const t0 = turn(a, b, -d / 2), t1 = turn(a, b, d / 2); if (t0 ?? t1 ?? null) stroke(at(a, b, t0 ?? t1, -d / 2, .002), at(a, b, t1 ?? t0, d / 2, .002), pen, 0); }
   }
   function tube(r1, r2, h, x, y, z, pen = bold, material) { // upright, y is the base
-    solid(new THREE.CylinderGeometry(r2, r1, h, 28), mat(x, y + h / 2, z), material);
-    const ring = r => Array.from({ length: 28 }, (_, i) => V(Math.cos(i / 14 * Math.PI) * r, 0, Math.sin(i / 14 * Math.PI) * r));
+    const N = Math.max(r1, r2) > .2 ? 64 : 28; solid(new THREE.CylinderGeometry(r2, r1, h, N), mat(x, y + h / 2, z), material);
+    const ring = r => Array.from({ length: N }, (_, i) => V(Math.cos(i / N * 2 * Math.PI) * r, 0, Math.sin(i / N * 2 * Math.PI) * r));
     if (r1 > .02) poly(ring(r1), mat(x, y, z), pen, true); if (r2 > .02) poly(ring(r2), mat(x, y + h, z), pen, true);
     const t = Math.atan2(EYE.z - z, EYE.x - x);
     for (const s of [-1, 1]) { const a = t + s * Math.PI / 2; stroke(V(x + Math.cos(a) * r1, y, z + Math.sin(a) * r1), V(x + Math.cos(a) * r2, y + h, z + Math.sin(a) * r2), pen, 0); }
+  }
+  function outline(geo, m, pen = bold) {                // the edge where a soft shape turns away from the viewer
+    const p = geo.attributes.position, ix = geo.index.array, P = Array.from({ length: p.count }, (_, i) => V(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(m)), seen = new Map();
+    for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [P[ix[i]], P[ix[i + 1]], P[ix[i + 2]]], n = b.clone().sub(a).cross(c.clone().sub(a)); if (n.lengthSq() < 1e-16) continue; const f = n.dot(EYE.clone().sub(a)) > 0;
+      for (const [u, v] of [[0, 1], [1, 2], [2, 0]]) { const g = ix[i + u], h = ix[i + v], k = Math.min(g, h) + '_' + Math.max(g, h); if (seen.has(k)) { if (seen.get(k) !== f) pen.push(P[g].x, P[g].y, P[g].z, P[h].x, P[h].y, P[h].z); } else seen.set(k, f); } }
+  }
+  function pillow(w, h, t, m) {                         // puffed in the middle, pinched corners, a dent pressed into the top
+    const N = 30, at = (u, v, side) => V(u * w / 2 * (1 - .13 * (1 - v * v)), v * h / 2 * (1 - .11 * (1 - u * u)) - (v > 0 ? .055 * v ** 3 * Math.exp(-((u / .34) ** 2)) : 0), side * t / 2 * ((1 - u * u) * (1 - v * v)) ** .42);
+    for (const side of [1, -1]) {
+      const pos = [], idx = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const p = at(Math.sin((i / N - .5) * Math.PI), Math.sin((j / N - .5) * Math.PI), side); pos.push(p.x, p.y, p.z); }
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; side > 0 ? idx.push(a, b, d, a, d, c) : idx.push(a, d, b, a, c, d); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); solid(g, m); outline(g, m);
+    }
+    const K = 26, seam = []; for (const f of [k => [k, -1], k => [1, k], k => [-k, 1], k => [-1, -k]]) for (let i = 0; i < K; i++) seam.push(at(...f(-1 + 2 * i / K), 0)); poly(seam, m, bold, true);
+    const fold = pts => { const q = []; for (let i = 0; i <= 10; i++) { const k = i / 10, [a, b, c] = pts, u = (1 - k) ** 2 * a[0] + 2 * k * (1 - k) * b[0] + k * k * c[0], v = (1 - k) ** 2 * a[1] + 2 * k * (1 - k) * b[1] + k * k * c[1]; q.push(at(u, v, 1).add(V(0, 0, .003))); } poly(q, m, thin); };
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { fold([[a * .95, b * .94], [a * .84, b * .74], [a * .66, b * .62]]); fold([[a * .9, b * .96], [a * .7, b * .84], [a * .5, b * .8]]); fold([[a * .96, b * .88], [a * .86, b * .66], [a * .8, b * .46]]); }
+    fold([[-.02, .97], [-.03, .7], [-.16, .42]]); fold([[.05, .97], [.09, .74], [.2, .56]]); fold([[-.12, .95], [-.2, .8], [-.36, .7]]);
+  }
+  function football(x, z, R) {                          // a real ball: 12 black patches, stitched seams, shaded away from the window
+    const m = mat(x, R, z, .55, .42, .2), g = new THREE.SphereGeometry(R, 48, 32), away = SUN.clone().normalize().applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(m).invert());
+    const tone = geo => { const p = geo.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const k = V(p.getX(i), p.getY(i), p.getZ(i)).normalize().dot(away), f = 1 - .42 * THREE.MathUtils.smoothstep(k, -.25, .85); c.push(f, f, f); } geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); };
+    tone(g); const skin = paper.clone(); skin.vertexColors = true; solid(g, m, skin);
+    const f = (1 + Math.sqrt(5)) / 2, C = []; for (const a of [-1, 1]) for (const b of [-f, f]) C.push(V(0, a, b), V(a, b, 0), V(b, 0, a)); C.forEach(v => v.normalize());
+    const near = C.map(a => C.filter(b => b !== a && a.distanceTo(b) < 1.1)), arc = (a, b, n, k) => Array.from({ length: n + 1 }, (_, i) => a.clone().lerp(b, i / n).normalize().multiplyScalar(R * k));
+    const ink = new THREE.MeshLambertMaterial({ color: 0x2b2b2b, side: THREE.DoubleSide });
+    C.forEach((c, i) => {
+      const e = near[i][0].clone().sub(c).projectOnPlane(c).normalize(), e2 = c.clone().cross(e), ang = b => Math.atan2(b.clone().sub(c).dot(e2), b.clone().sub(c).dot(e));
+      const five = near[i].slice().sort((a, b) => ang(a) - ang(b)).map(b => c.clone().lerp(b, 1 / 3).normalize()), pos = [];
+      five.forEach((a, k) => { const b = five[(k + 1) % 5], S = 6, pt = (r1, t) => c.clone().lerp(a.clone().lerp(b, t), r1).normalize().multiplyScalar(R * 1.004); for (let y = 0; y < S; y++) for (let t = 0; t < S; t++) { const A = pt(y / S, t / S), B = pt((y + 1) / S, t / S), D = pt((y + 1) / S, (t + 1) / S), E = pt(y / S, (t + 1) / S); for (const v of [A, B, D, A, D, E]) pos.push(v.x, v.y, v.z); } poly(arc(a, b, 5, 1.007), m, thin); });
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.computeVertexNormals(); const o = new THREE.Mesh(pg, ink); o.applyMatrix4(m); scene.add(o);
+      near[i].forEach(b => { if (C.indexOf(b) > i) poly(arc(c.clone().lerp(b, 1 / 3), c.clone().lerp(b, 2 / 3), 5, 1.007), m, thin); });
+    });
+    const o = V(x, R, z), to = EYE.clone().sub(o), D = to.length(); to.normalize(); const c0 = o.clone().addScaledVector(to, R * R / D), rr = R * Math.sqrt(1 - (R / D) ** 2) * 1.004, u = to.clone().cross(V(0, 1, 0)).normalize(), v = u.clone().cross(to);
+    poly(Array.from({ length: 64 }, (_, i) => c0.clone().addScaledVector(u, Math.cos(i / 32 * Math.PI) * rr).addScaledVector(v, Math.sin(i / 32 * Math.PI) * rr)), new THREE.Matrix4(), bold, true);
   }
   const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); return t; };
   function drawn(w, h, res, x, y, z, draw) {            // hand-drawn cut-out facing the viewer, y is the base
@@ -131,20 +167,23 @@ export function build(canvas, tip, onOpen) {
     row(.52, 4.4, 5.1, .32); row(.96, 4.85, 5.32, .34); row(.08, 4.75, 5.3, .3); row(1.44, 4.42, 4.72, .33);
     place('shelfBook', .3, .38, mat(4.62, 1.155, .27, 0, -.1), booked(.03)); tube(.07, .09, .13, 5.14, 1.44, .18); }
 
-  // couch on the right wall, book leaning on its back cushion
-  { const x = W - .5, z = 2.55, L = 2.3;
-    cushion(L, .3, .86, .05, mat(x, .27, z, Math.PI / 2)); cushion(L, .62, .24, .09, mat(W - .17, .62, z, Math.PI / 2));
-    for (const s of [-1, 1]) cushion(.24, .56, .9, .1, mat(x, .36, z + s * (L / 2 + .06), Math.PI / 2 * 0 + -Math.PI / 2));
-    for (const s of [-1, 1]) cushion((L - .1) / 2, .15, .7, .06, mat(x - .06, .48, z + s * (L - .1) / 4, -Math.PI / 2));
-    for (const a of [-.36, .3]) for (const s of [-1, 1]) box(.05, .12, .05, mat(x + a, .06, z + s * 1.05));
-    cushion(.42, .42, .13, .09, mat(W - .42, .77, z - .78, -Math.PI / 2 + .25, -.22));
-    place('couchBook', .5, .66, mat(W - .47, .885, z + .22, -Math.PI / 2 - .28, -.3), booked(.05)); }
+  // couch on the right wall: frame, arms, two seat and two back cushions, with a line wherever two parts meet
+  { const z = 2.55, F = -Math.PI / 2, seat = .555, back = 5.22;
+    cushion(2.3, .3, .8, .04, mat(5.07, .27, z, F)); cushion(2.66, .58, .24, .09, mat(5.43, .61, z, F));
+    for (const s of [-1, 1]) cushion(.24, .56, .66, .11, mat(4.98, .36, z + s * 1.21, F));
+    for (const s of [-1, 1]) cushion(1.09, .15, back - 4.68, .055, mat((back + 4.68) / 2, .48, z + s * .547, F));
+    for (const s of [-1, 1]) cushion(1.09, .42, .12, .08, mat(back + .06, .75, z + s * .547, F));
+    stroke(V(back - .002, seat + .003, z - 1.09), V(back - .002, seat + .003, z + 1.09), bold, 0);
+    for (const s of [-1, 1]) stroke(V(4.7, seat + .002, z + s * 1.089), V(back, seat + .002, z + s * 1.089), bold, 0);
+    for (const x of [4.74, 5.45]) for (const s of [-1, 1]) box(.05, .1, .05, mat(x, .05, z + s * 1.2));
+    pillow(.47, .44, .2, mat(5.075, .765, z - .74, F + .3, -.3, .06));
+    place('couchBook', .5, .66, mat(W - .53, .885, z + .22, F - .28, -.3), booked(.05)); }
   place('wallBig', 1.5, 1.06, mat(W - .05, 1.98, 2.45, -Math.PI / 2), framed);
 
   // rug and coffee table with a magazine
-  { const m = mat(3.72, .03, 2.75); const R = (a, b) => Array.from({ length: 48 }, (_, i) => V(Math.cos(i / 24 * Math.PI) * a, 0, Math.sin(i / 24 * Math.PI) * b));
-    const s = new THREE.Mesh(new THREE.CircleGeometry(1, 48), paper); s.scale.set(1.05, 1.25, 1); s.rotation.x = -Math.PI / 2; s.position.set(3.72, .024, 2.75); s.receiveShadow = true; scene.add(s); poly(R(1.05, 1.25), m, bold, true); poly(R(.95, 1.15), m, thin, true);
-    tube(.46, .46, .04, 3.72, .36, 2.75); for (let i = 0; i < 3; i++) { const a = i * 2.09 + .5; tube(.02, .025, .36, 3.72 + Math.cos(a) * .32, 0, 2.75 + Math.sin(a) * .32); }
+  { const m = mat(3.72, .03, 2.75); const R = (a, b) => Array.from({ length: 110 }, (_, i) => V(Math.cos(i / 55 * Math.PI) * a, 0, Math.sin(i / 55 * Math.PI) * b));
+    const s = new THREE.Mesh(new THREE.CircleGeometry(1, 110), paper); s.scale.set(1.05, 1.25, 1); s.rotation.x = -Math.PI / 2; s.position.set(3.72, .024, 2.75); s.receiveShadow = true; scene.add(s); poly(R(1.05, 1.25), m, bold, true); poly(R(.95, 1.15), m, thin, true);
+    tube(.46, .46, .04, 3.72, .36, 2.75); for (let i = 0; i < 3; i++) { const a = i * 2.09 + .5; const lx = 3.72 + Math.cos(a) * .32, lz = 2.75 + Math.sin(a) * .32; tube(.036, .036, .016, lx, .028, lz); tube(.021, .026, .316, lx, .044, lz); }
     place('tableBook', .44, .58, mat(3.66, .432, 2.8, -.72, -Math.PI / 2), booked(.025)); }
 
   // easel near the right, facing the viewer
@@ -163,7 +202,7 @@ export function build(canvas, tip, onOpen) {
     [[-.5, 70, 15], [.52, 74, 15], [-.24, 96, 17], [.27, 92, 17], [0, 108, 18], [-.72, 46, 12], [.74, 48, 12]].forEach(a => leaf(...a));
     g.fillStyle = '#000'; g.beginPath(); g.moveTo(w / 2 - 17, h - 36); g.lineTo(w / 2 + 17, h - 36); g.lineTo(w / 2 + 13, h - 2); g.lineTo(w / 2 - 13, h - 2); g.closePath(); g.fill();
   });
-  drawn(.26, .26, 1200, 1.62, 0, 2.5, g => { g.lineWidth = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(13, 13, 12, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#000'; const P = (x, y, r, a) => { g.beginPath(); for (let i = 0; i < 5; i++) g.lineTo(x + r * Math.cos(a + i * 1.2566), y + r * Math.sin(a + i * 1.2566)); g.closePath(); g.fill(); }; P(13, 13, 4, -1.57); for (let i = 0; i < 5; i++) { const a = -1.57 + i * 1.2566; g.beginPath(); g.moveTo(13 + 4 * Math.cos(a), 13 + 4 * Math.sin(a)); g.lineTo(13 + 9 * Math.cos(a), 13 + 9 * Math.sin(a)); g.stroke(); g.save(); g.beginPath(); g.arc(13, 13, 12, 0, 7); g.clip(); P(13 + 11.4 * Math.cos(a), 13 + 11.4 * Math.sin(a), 3.4, a + 3.14); g.restore(); } });
+  football(1.72, 1.92, .125);
 
   // ---------- me, turned round from the desk ----------
   const px = 3.12, pz = 1.45;

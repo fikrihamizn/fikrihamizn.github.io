@@ -1,5 +1,5 @@
 // Smart parking: a JavaScript version of the Python genetic algorithm in the report (same data, weights and steps)
-import { HAND, line } from './kit.js';
+import { HAND, line } from './kit.js?v=4';
 const S = [['P1', 5, 'Disabled'], ['P2', 15, 'Standard'], ['P3', 20, 'EV'], ['P4', 25, 'Standard'], ['P5', 30, 'EV'], ['P6', 35, 'Standard']];
 const V = ['General', 'EV', 'General', 'Disabled', 'EV'], BEST = 47.5;
 const wrong = (v, s) => V[v] !== 'General' && S[s][2] !== V[v];

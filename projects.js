@@ -1,12 +1,12 @@
 // Every project in the room, one file each. To fill an "Incoming project" spot, copy a p-*.js file,
 // give it the spot's name as its slot (see place(...) in room.js) and add it here.
-import { HAND } from './kit.js?v=5';
-import monoguard from './p-monoguard.js?v=5';
-import twitch from './p-twitch.js?v=5';
-import parking from './p-parking.js?v=5';
-import melbourne from './p-melbourne.js?v=5';
-import wellnest from './p-wellnest.js?v=5';
-import heart from './p-heart.js?v=5';
+import { HAND } from './kit.js?v=6';
+import monoguard from './p-monoguard.js?v=6';
+import twitch from './p-twitch.js?v=6';
+import parking from './p-parking.js?v=6';
+import melbourne from './p-melbourne.js?v=6';
+import wellnest from './p-wellnest.js?v=6';
+import heart from './p-heart.js?v=6';
 export const PROJECTS = [monoguard, twitch, parking, melbourne, wellnest, heart];
 
 export function incomingCover(g, w, h) {

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { PROJECTS, paint, incomingCover } from './projects.js?v=5';
+import { PROJECTS, paint, incomingCover } from './projects.js?v=6';
 
 const W = 5.6, D = 5.6, H = 2.9;                  // room size in metres
 const EYE = new THREE.Vector3(.42, 1.62, D - .42); // standing in the near corner
@@ -27,10 +27,11 @@ export function build(canvas, tip, onOpen) {
   // ---------- pen ----------
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5;
   const bold = [], thin = [];
+  let shake = 1;                                       // how unsteady the hand is
   function stroke(a, b, pen = bold, over = .012) {     // one wobbly line, slightly overshooting
     const d = b.clone().sub(a), L = d.length(); if (L < .002) return; d.divideScalar(L);
     const o = Math.min(over, L * .06), A = a.clone().addScaledVector(d, -o), len = L + 2 * o, n = Math.max(1, Math.round(len / .35));
-    const u = V(rnd(), rnd(), rnd()), w = Math.min(.007, len * .008); let p = A;
+    const u = V(rnd(), rnd(), rnd()), w = Math.min(.007, len * .008) * shake; let p = A;
     for (let i = 1; i <= n; i++) {
       const q = A.clone().addScaledVector(d, len * i / n);
       if (i < n) q.addScaledVector(u, w * 2 * (i % 2 ? 1 : -1)).add(V(rnd(), rnd(), rnd()).multiplyScalar(w));
@@ -119,10 +120,14 @@ export function build(canvas, tip, onOpen) {
   for (let i = 1; i < 9; i++) { const z = i * D / 9; let x = 0; while (x < W) { const l = .9 + (rnd() + .5) * 1.5; stroke(V(x + .06, .002, z), V(Math.min(W, x + l), .002, z), thin, 0); x += l + .1; } }
 
   // window on the left wall, door on the wall behind
-  { const z0 = 1.3, z1 = 2.9, y0 = .95, y1 = 2.3, x = .01;
-    box(.05, y1 - y0, z1 - z0, mat(x, (y0 + y1) / 2, (z0 + z1) / 2)); box(.06, y1 - y0 - .14, z1 - z0 - .14, mat(x + .004, (y0 + y1) / 2, (z0 + z1) / 2), thin);
-    stroke(V(.045, y0 + .07, 2.1), V(.045, y1 - .07, 2.1)); stroke(V(.045, 1.62, z0 + .07), V(.045, 1.62, z1 - .07));
-    box(.16, .05, z1 - z0 + .2, mat(.08, y0 - .03, 2.1)); }
+  shake = .22;                                         // seen almost edge-on, so a wobble looks like a bend
+  { const z0 = 1.3, z1 = 2.9, y0 = .95, y1 = 2.3, zm = 2.1, ym = 1.62, t = .07, my = (y0 + y1) / 2; // t matches the gaps between the patches of sun on the floor
+    solid(new THREE.PlaneGeometry(z1 - z0, y1 - y0), mat(.014, my, zm, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })); // bright glass
+    for (const z of [z0 + t / 2, z1 - t / 2]) box(.045, y1 - y0, t, mat(.035, my, z));
+    for (const y of [y0 + t / 2, y1 - t / 2]) box(.045, t, z1 - z0 - 2 * t, mat(.035, y, zm));
+    box(.03, y1 - y0 - 2 * t, .05, mat(.028, my, zm)); for (const s of [-1, 1]) box(.03, .05, (z1 - z0) / 2 - t - .025, mat(.028, ym, zm + s * ((z1 - z0) / 4 - t / 2 + .0125)));
+    for (const z of [1.5, 2.25]) for (const y of [1.12, 1.76]) for (const k of [0, .11]) stroke(V(.018, y, z + .34 - k), V(.018, y + .3, z + .08 - k), thin, 0); // glints
+    box(.17, .05, z1 - z0 + .2, mat(.097, y0 - .025, zm)); box(.03, .07, z1 - z0 + .1, mat(.027, y0 - .085, zm)); }
   { const f = D - .032, x0 = 3.03, x1 = 3.97, h = 2.08;  // f is the front of the door
     box(x1 - x0, h, .02, mat((x0 + x1) / 2, h / 2, D - .022));
     for (const x of [x0 - .04, x1 + .04]) box(.08, h + .08, .03, mat(x, (h + .08) / 2, D - .027)); box(x1 - x0, .08, .03, mat((x0 + x1) / 2, h + .04, D - .027));
@@ -130,6 +135,7 @@ export function build(canvas, tip, onOpen) {
     const kx = x0 + .1, ky = 1, ball = new THREE.SphereGeometry(.036, 28, 20), at = new THREE.Matrix4().compose(V(kx, ky, f - .066), new THREE.Quaternion(), V(1, 1, .8)); // plate, neck, round knob
     rod(V(kx, ky, f), V(kx, ky, f - .01), .04); rod(V(kx, ky, f - .01), V(kx, ky, f - .045), .014); solid(ball, at); outline(ball, at); }
 
+  shake = 1;
   // sunlight through the four panes, thrown across the floor
   { const lit = paper.clone(); lit.polygonOffsetFactor = 1; lit.polygonOffsetUnits = 1; const at = (y, z) => V(SUN.x * y / -SUN.y, .0015, z + SUN.z * y / -SUN.y);
     for (const [y0, y1] of [[1.02, 1.595], [1.645, 2.23]]) for (const [z0, z1] of [[1.37, 2.075], [2.125, 2.83]]) {
@@ -206,7 +212,10 @@ export function build(canvas, tip, onOpen) {
   place('floorFrame', .56, .74, mat(.78, .42, .2, 0, -.16), framed);
 
   // lamp, plant, ball
-  tube(.002, .002, .55, 2.9, H - .55, 2.75, thin); tube(.3, .09, .24, 2.9, H - .79, 2.75);
+  { casts = false; const from = scene.children.length;   // the lamp throws no shadow and has none on it
+    tube(.002, .002, .55, 2.9, H - .55, 2.75, thin); tube(.3, .09, .24, 2.9, H - .79, 2.75);
+    for (const o of scene.children.slice(from)) if (o.isMesh && o.material === paper) o.material = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    casts = true; }
   drawn(.9, 1.5, 700, 5.12, 0, .78, (g, w, h) => {
     g.lineWidth = 1.5; const leaf = (a, l, k) => { g.save(); g.translate(w / 2, h - 34); g.rotate(a); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-k, -l * .6, 0, -l); g.quadraticCurveTo(k, -l * .6, 0, 0); g.fill(); g.stroke(); g.lineWidth = .8; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -l * .86); g.stroke(); g.restore(); g.lineWidth = 1.5; };
     [[-.5, 70, 15], [.52, 74, 15], [-.24, 96, 17], [.27, 92, 17], [0, 108, 18], [-.72, 46, 12], [.74, 48, 12]].forEach(a => leaf(...a));

@@ -1,6 +1,6 @@
 // HeartExpert: the decision steps and factor weights are the ones in the project's own FastAPI code (final report, section 3.4).
 // Only fixed example patients are offered here. Do not turn this into a live symptom checker.
-import { HAND } from './kit.js?v=5';
+import { HAND } from './kit.js?v=6';
 const WEIGH = { age: { Elderly: 'high', 'Middle-aged': 'medium' }, 'chest pain': { Severe: 'high', Moderate: 'medium', Mild: 'medium' }, 'short of breath': { Yes: 'high' }, 'cold sweat': { Yes: 'high' }, fatigue: { Yes: 'medium' }, dizziness: { Yes: 'medium' }, smoker: { Yes: 'high' }, diabetes: { Yes: 'high' }, 'blood pressure': { High: 'high', Elevated: 'medium' }, 'family history': { Yes: 'high' }, inactive: { Yes: 'medium' } };
 const PATIENTS = [
   ['Ali, 62', { age: 'Elderly', 'chest pain': 'Severe', 'short of breath': 'Yes', 'cold sweat': 'Yes', fatigue: 'Yes', dizziness: 'Yes', smoker: 'Yes', diabetes: 'Yes', 'blood pressure': 'High', 'family history': 'Yes', inactive: 'Yes' }],

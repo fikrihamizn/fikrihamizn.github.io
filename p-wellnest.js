@@ -1,5 +1,5 @@
 // WellNest: averages calculated from the data table stored inside the Power BI file (20,000 rows), matching the dashboard's own charts
-import { HAND } from './kit.js?v=5';
+import { HAND } from './kit.js?v=6';
 const AVG = {"session":[["Under 45 min",592],["45 to 60 min",829],["60 to 75 min",1120],["75 to 90 min",1362],["90 to 105 min",1796],["Over 105 min",2079]],"workout":[["HIIT",1653],["Strength",1361],["Cardio",1212],["Yoga",897]],"level":[["Beginner",1281],["Intermediate",1277],["Advanced",1282]],"eaten":[["Low-Carb",2045],["Vegan",2039],["Keto",2027],["Balanced",2018],["Paleo",2011],["Vegetarian",2007]],"carbs":[["Low-Carb",252],["Balanced",250],["Paleo",250],["Vegetarian",250],["Keto",248],["Vegan",248]]};
 const VIEWS = [
   ['session', 'Session length', 'Average calories burned', 'kcal', 'The clearest pattern on the dashboard. The longest sessions burn about three and a half times as much as the shortest.'],
